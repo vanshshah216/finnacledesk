@@ -67,7 +67,40 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Get the question's embedding vector
+    embedding = embed_question(question)
+    
+    # Open the ChromaDB collection
+    collection = open_collection()
+    
+    # Query for the TOP_K nearest neighbors
+    results = collection.query(
+        query_embeddings=[embedding],
+        n_results=TOP_K
+    )
+    
+    # Extract results from the first (and only) query
+    ids = results["ids"][0]
+    distances = results["distances"][0]
+    metadatas = results["metadatas"][0]
+    
+    # Build passage dicts with scores
+    passages = []
+    for i in range(len(ids)):
+        # Calculate similarity score: 1 - cosine distance, clamped to [0, 1]
+        score = max(0.0, min(1.0, 1.0 - distances[i]))
+        
+        # Build passage dict with metadata and score
+        passage = {
+            "rule_id": metadatas[i]["rule_id"],
+            "title": metadatas[i]["title"],
+            "text": metadatas[i]["text"],
+            "source": metadatas[i]["source"],
+            "score": score
+        }
+        passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +109,21 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Create a set of rule IDs that were actually found in the search (uppercase for comparison)
+    found_ids = {p["rule_id"].upper() for p in passages}
+    
+    # Find all rule IDs mentioned in the reply
+    mentioned_ids = RULE_ID.findall(reply)
+    
+    # Filter to only IDs that were found, deduplicate, preserve order
+    result = []
+    seen = set()
+    
+    for rule_id in mentioned_ids:
+        rule_id_upper = rule_id.upper()
+        # Only include if it was found by search and we haven't seen it yet
+        if rule_id_upper in found_ids and rule_id_upper not in seen:
+            result.append(rule_id_upper)
+            seen.add(rule_id_upper)
+    
+    return result
