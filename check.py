@@ -19,11 +19,9 @@ def check_env_settings():
         "GEMINI_API_KEY",
         "LANGSMITH_API_KEY",
         "LANGSMITH_TRACING",
-        "LANGSMITH_PROJECT"
+        "LANGSMITH_PROJECT",
+        "APP_NOW"
     ]
-    
-    # APP_NOW is optional - if not set, app_now.py uses current time in Asia/Kolkata
-    optional_settings = ["APP_NOW"]
     
     missing = []
     for setting in required_settings:
@@ -35,12 +33,7 @@ def check_env_settings():
         print(f"FAIL: Missing .env settings: {', '.join(missing)}")
         return False
     
-    # Check optional settings and report their status
-    app_now = os.getenv("APP_NOW")
-    if app_now and app_now.strip():
-        print(f"PASS: All .env settings have values (APP_NOW configured: {app_now[:19]}...)")
-    else:
-        print("PASS: All .env settings have values (APP_NOW not set, using current time)")
+    print("PASS: All .env settings have values")
     return True
 
 
