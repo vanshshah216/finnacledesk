@@ -1,6 +1,6 @@
 # Module 5: Current State
 
-**Current stage:** Finish (Deploy)
+**Current stage:** Finish (Deploy) - Complete
 
 ## Stages completed
 - [x] Start
@@ -8,10 +8,4 @@
 - [x] Execution plan
 - [x] Code generation plan
 - [x] Code and test run
-
-## Stages remaining
-- [ ] Requirements (Discover)
-- [ ] Execution plan (Discover)
-- [ ] Code generation plan (Build)
-- [ ] Code and test run (Build)
-- [ ] Finish (Deploy)
+- [x] Finish
